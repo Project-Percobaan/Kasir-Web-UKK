@@ -42,9 +42,10 @@
             margin-bottom: 10px;
         }
 
-        .info div {
-            display: flex;
-            justify-content: space-between;
+        /* Perbaikan display untuk PDF Generator (DOMPDF lebih stabil pakai table atau float) */
+        .info-table {
+            width: 100%;
+            font-size: 12px;
         }
 
         table {
@@ -72,16 +73,21 @@
             font-size: 13px;
         }
 
-        .total-box div {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 3px;
+        .total-row {
+            width: 100%;
+        }
+
+        .total-row td {
+            padding: 2px 0;
         }
 
         .grand-total {
             font-weight: bold;
             font-size: 16px;
             border-top: 1px solid #000;
+        }
+
+        .grand-total td {
             padding-top: 5px;
         }
 
@@ -91,6 +97,11 @@
             font-size: 11px;
             color: #666;
         }
+        
+        .member-info {
+            color: #8b2318;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -98,7 +109,6 @@
 
 <div class="container">
 
-    <!-- HEADER -->
     <div class="header">
         <h2><span style="color: #000000;">ALFA</span>MEDE</h2>
         <p>Kasir Digital Modern</p>
@@ -107,29 +117,19 @@
 
     <div class="line"></div>
 
-    <!-- INFO -->
-    <div class="info">
-        <div>
-            <span>Invoice : </span>
-            <span>#{{ $transaction->invoice }}</span>
-        </div>
-        <div>
-            <span>Pelanggan : </span>
-            <span>{{ $transaction->customer_name ?? 'Guest' }}</span>
-        </div>
-        <div>
-            <span>No HP : </span>
-            <span>{{ $transaction->telephone ?? '-' }}</span>
-        </div>
-        <div>
-            <span>Tanggal : </span>
-            <span>{{ $transaction->created_at->format('d M Y H:i') }}</span>
-        </div>
-    </div>
+    <table class="info-table">
+        <tr>
+            <td>Invoice : #{{ $transaction->invoice }}</td>
+            <td class="right">{{ $transaction->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') }}</td>
+        </tr>
+        <tr>
+            <td>Pelanggan : {{ $transaction->customer_name ?? 'Guest' }}</td>
+            <td class="right">No HP : {{ $transaction->telephone ?? '-' }}</td>
+        </tr>
+    </table>
 
     <div class="line"></div>
 
-    <!-- TABLE -->
     <table>
         <thead>
             <tr>
@@ -153,40 +153,39 @@
 
     <div class="line"></div>
 
-    <!-- TOTAL -->
-    <div class="total-box">
-        <div>
-            <span>Subtotal</span>
-            <span>Rp {{ number_format($transaction->subtotal,0,',','.') }}</span>
-        </div>
-
-        <div>
-            <span>Poin Digunakan</span>
-            <span>- Rp {{ number_format($transaction->subtotal - $transaction->total,0,',','.') }}</span>
-        </div>
-
-        <div>
-            <span>Bayar</span>
-            <span>Rp {{ number_format($transaction->payment_amount,0,',','.') }}</span>
-        </div>
-
-        <div>
-            <span>Kembalian</span>
-            <span>Rp {{ number_format($transaction->change_amount,0,',','.') }}</span>
-        </div>
-
-        <div class="grand-total">
-            <span>Total</span>
-            <span>Rp {{ number_format($transaction->total,0,',','.') }}</span>
-        </div>
-    </div>
+    <table class="total-row" style="font-size: 13px;">
+        <tr>
+            <td>Subtotal</td>
+            <td class="right">Rp {{ number_format($transaction->subtotal,0,',','.') }}</td>
+        </tr>
+        <tr>
+            <td>Poin Digunakan</td>
+            <td class="right">- Rp {{ number_format($transaction->subtotal - $transaction->total,0,',','.') }}</td>
+        </tr>
+        <tr>
+            <td>Bayar</td>
+            <td class="right">Rp {{ number_format($transaction->payment_amount,0,',','.') }}</td>
+        </tr>
+        <tr>
+            <td>Kembalian</td>
+            <td class="right">Rp {{ number_format($transaction->change_amount,0,',','.') }}</td>
+        </tr>
+        <tr class="grand-total">
+            <td>Total</td>
+            <td class="right">Rp {{ number_format($transaction->total,0,',','.') }}</td>
+        </tr>
+    </table>
 
     <div class="line"></div>
 
-    <!-- FOOTER -->
     <div class="footer">
-        <p>Poin Didapat: {{ $transaction->point }}</p>
-        <p>Kasir: {{ Auth::user()->name ?? 'Petugas' }}</p>
+        <p>Poin Didapat: +{{ number_format($transaction->point, 0, ',', '.') }}</p>
+        
+        @if($transaction->is_member)
+            <p class="member-info">Sisa Total Poin Member: {{ number_format($lastPoin, 0, ',', '.') }}</p>
+        @endif
+
+        <p style="margin-top: 10px;">Kasir: {{ Auth::user()->name ?? 'Petugas' }}</p>
         <p>~ Alfamede ~</p>
     </div>
 

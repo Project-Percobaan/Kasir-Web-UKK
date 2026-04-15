@@ -5,6 +5,7 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MemberController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -46,12 +47,17 @@ Route::middleware('auth')->group(function () {
         Route::put('/user/{id}', [UserController::class, 'update']);
         Route::delete('/user/{id}', [UserController::class, 'destroy']);
 
+        Route::get('/user/export/excel', [UserController::class, 'export'])->name('user.export');
+        
         // Management Produk (Tambah, Edit, Hapus)
         Route::get('/product/create', [ProductController::class, 'create']);
         Route::post('/product/store', [ProductController::class, 'store']);
         Route::get('/product/{id}/edit', [ProductController::class, 'edit']);
         Route::put('/product/{id}', [ProductController::class, 'update']);
         Route::delete('/product/{id}', [ProductController::class, 'destroy']);
+        Route::get('/member', [MemberController::class, 'index'])->name('member.index');
+        Route::put('/member/{id}', [MemberController::class, 'update'])->name('member.update');
+        Route::delete('/member/{id}', [MemberController::class, 'destroy'])->name('member.destroy');
     });
 
     /*
@@ -64,6 +70,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
         Route::match(['get', 'post'], '/transaction/data', [TransactionController::class, 'transactionData'])->name('transaction.data');
         Route::post('/transaction/store', [TransactionController::class, 'store'])->name('transaction.store');
+        Route::get('/get-member-by-phone', [TransactionController::class, 'getMemberByPhone']);
+
     });
 
     /*

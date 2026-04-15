@@ -105,6 +105,9 @@
             <a href="/user">
                 <i class="fa-solid fa-user"></i> User
             </a>
+            <a href="{{ route('member.index') }}">
+                <i class="fa-solid fa-list"></i>Data Member
+            </a>
             @endif
 
             <hr> <form action="/logout" method="POST">

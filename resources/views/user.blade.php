@@ -107,11 +107,17 @@
 <div class="top-bar">
     <h1>Data User</h1>
 
-    @if(auth()->user()->role == 'admin')
-        <a href="/user/create">
-            <button class="btn-add">Tambah User</button>
-        </a>
-    @endif
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 20px;">
+        @if(auth()->user()->role == 'admin')
+            <a href="/user/create" style="text-decoration: none;">
+                <button class="btn-add" style="margin: 0;">Tambah User</button>
+            </a>
+
+            <a href="{{ route('user.export') }}" class="btn-export" style="text-decoration: none; background: #1d6f42; color: white; padding: 10px 20px; border-radius: 10px; display: flex; align-items: center;">
+                Export Excel
+            </a>
+        @endif
+    </div>
 </div>
 
 <div class="card">

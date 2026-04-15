@@ -94,9 +94,16 @@
                 <div>Invoice - #{{ $transaction->invoice }}</div>
             </div>
             <div class="info-row">
-                <div>POIN DIDAPAT : {{ number_format($transaction->point, 0, ',', '.') }}</div>
-                <div>{{ $transaction->created_at->format('d F Y H:i') }}</div>
+                <div>POIN DIDAPAT : +{{ number_format($transaction->point, 0, ',', '.') }}</div>
+                <div>{{ $transaction->created_at->timezone('Asia/Jakarta')->format('d F Y H:i') }}</div>
             </div>
+            
+            {{-- Penambahan Sisa Poin Member --}}
+            @if($transaction->is_member)
+            <div class="info-row">
+                <div style="color: #8b2318; font-weight: bold;">SISA POIN MEMBER : {{ number_format($lastPoin, 0, ',', '.') }}</div>
+            </div>
+            @endif
         </div>
 
         <table class="struck-table">

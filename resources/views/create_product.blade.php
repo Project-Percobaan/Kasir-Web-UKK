@@ -72,11 +72,15 @@
                 @error('image') <div class="error">{{ $message }}</div> @enderror
             </div>
 
-            <div class="form-group">
+          <div class="form-group">
                 <label>Harga *</label>
-                <input type="number" name="price" value="{{ old('price') }}">
+                {{-- Ubah ke type="text" dan tambah class format-rupiah --}}
+                <input type="text" name="price" class="format-rupiah" value="{{ old('price') }}" id="price_input">
                 @error('price') <div class="error">{{ $message }}</div> @enderror
             </div>
+
+            {{-- Hidden input untuk mengirim angka murni ke database (tanpa titik) --}}
+            <input type="hidden" name="price_raw" id="price_raw">
 
             <div class="form-group">
                 <label>Stok *</label>
@@ -91,5 +95,23 @@
     <button class="btn-save">Simpan</button>
 
 </form>
+
+<script>
+    const priceInput = document.getElementById('price_input');
+    
+    priceInput.addEventListener('input', function(e) {
+        // Ambil angka murni (buang selain digit)
+        let value = this.value.replace(/\D/g, '');
+        
+        // Format menjadi ribuan dengan titik
+        this.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    });
+
+    // Opsional: Jika kamu ingin memastikan data yang masuk ke database tetap angka murni
+    // Kamu bisa membersihkan titik tepat sebelum form dikirim (submit)
+    document.querySelector('form').addEventListener('submit', function() {
+        priceInput.value = priceInput.value.replace(/\./g, '');
+    });
+</script>
 
 @endsection

@@ -2,35 +2,39 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TrMember;
+use App\Models\Member;
 use Illuminate\Http\Request;
 
-class TrMemberController extends Controller
+class MemberController extends Controller
 {
     public function index()
     {
-        return TrMember::all();
+        $members = Member::all();
+        return view('member_index', compact('members'));
     }
 
-    public function store(Request $request)
-    {
-        return TrMember::create($request->all());
-    }
-
-    public function show($id)
-    {
-        return TrMember::findOrFail($id);
-    }
-
+    // Fungsi update untuk Web (Redirect)
     public function update(Request $request, $id)
     {
-        $member = TrMember::findOrFail($id);
-        $member->update($request->all());
-        return $member;
+        $member = Member::findOrFail($id);
+        
+        // Update data berdasarkan input dari modal
+        $member->update([
+            'name' => $request->name,
+            'telephone' => $request->telephone,
+            'points' => $request->points,
+        ]);
+
+        // Redirect kembali dengan pesan sukses
+        return redirect()->back()->with('success', 'Data member berhasil diupdate');
     }
 
+    // Fungsi destroy untuk Web (Redirect)
     public function destroy($id)
     {
-        return TrMember::destroy($id);
+        $member = Member::findOrFail($id);
+        $member->delete();
+
+        return redirect()->back()->with('success', 'Member berhasil dihapus');
     }
 }

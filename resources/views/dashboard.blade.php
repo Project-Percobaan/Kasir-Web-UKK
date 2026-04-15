@@ -104,7 +104,7 @@
 @endif
 
     <div class="card-footer">
-        Terakhir di Perbaharui: {{ now()->format('d M Y H.i') }}
+        Terakhir di Perbaharui: {{ now()->timezone('Asia/Jakarta')->format('d M Y H.i') }}
     </div>
 
 </div>
